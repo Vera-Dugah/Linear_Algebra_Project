@@ -1,0 +1,169 @@
+import numpy as np
+
+
+
+def get_matrix():
+    matrix = []
+
+    print("Enter the 8 by 3 matrix.")
+    print("Enter one row at a time.")
+    print("Separate numbers using spaces.")
+    print()
+
+    for i in range(8):
+
+        while True:
+
+            try:
+                row = input(f"Enter row {i + 1}: ").split()
+
+                # Check number of values
+                if len(row) != 3:
+                    print("Error: You must enter exactly 3 numbers.")
+                    continue
+
+                # Convert strings to numbers
+                row = list(map(float, row))
+
+                # Add row to matrix
+                matrix.append(row)
+
+                break
+
+            except ValueError:
+                print("Error: Please enter numbers only.")
+
+    return np.array(matrix)
+
+matrix = get_matrix()
+
+
+def create_rotation_matrix(angle):
+
+    theta = np.radians(angle)
+
+    rotation_matrix = np.array([
+        [np.cos(theta), -np.sin(theta), 0],
+        [np.sin(theta),  np.cos(theta), 0],
+        [0,              0,             1]
+    ])
+    return rotation_matrix
+
+rotation_45 = create_rotation_matrix(45)
+rotation_90 = create_rotation_matrix(90)
+rotation_180 = create_rotation_matrix(180)
+
+transformed_45 = matrix @ rotation_45.T
+transformed_90 = matrix @ rotation_90.T
+transformed_180 = matrix @ rotation_180.T
+
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+def plot_cube(ax, vertices, title):
+
+    # Define cube edges
+    edges = [
+        (0, 1), (1, 2), (2, 3), (3, 0),
+        (4, 5), (5, 6), (6, 7), (7, 4),
+        (0, 4), (1, 5), (2, 6), (3, 7)]
+
+    # Draw cube edges
+
+    for start, end in edges:
+
+        ax.plot3D(
+            [vertices[start, 0], vertices[end, 0]],
+            [vertices[start, 1], vertices[end, 1]],
+            [vertices[start, 2], vertices[end, 2]],
+            color="black")
+
+    # Define cube faces
+
+    faces = [
+        [vertices[0], vertices[1], vertices[2], vertices[3]],
+        [vertices[4], vertices[5], vertices[6], vertices[7]],
+        [vertices[0], vertices[1], vertices[5], vertices[4]],
+        [vertices[2], vertices[3], vertices[7], vertices[6]],
+        [vertices[1], vertices[2], vertices[6], vertices[5]],
+        [vertices[0], vertices[3], vertices[7], vertices[4]]]
+
+
+    # Draw normal cube faces
+
+    cube_faces = Poly3DCollection(
+        faces,
+        facecolors="lightgray",
+        edgecolors="black",
+        alpha=0.35)
+
+    ax.add_collection3d(cube_faces)
+
+    # Highlight one face
+
+    highlighted_face = [
+        vertices[0],
+        vertices[1],
+        vertices[5],
+        vertices[4]]
+
+    highlighted = Poly3DCollection(
+        [highlighted_face],
+        facecolors="blue",
+        edgecolors="black",
+        alpha=0.7)
+
+    ax.add_collection3d(highlighted)
+
+    # Labels
+
+    ax.set_xlabel("X-axis")
+    ax.set_ylabel("Y-axis")
+    ax.set_zlabel("Z-axis")
+
+    ax.set_title(title, pad = 20)
+
+    # Keep same scale
+
+    ax.set_xlim(-2, 2)
+    ax.set_ylim(-2, 2)
+    ax.set_zlim(-2, 2)
+
+    ax.set_box_aspect([1, 1, 1])
+
+# CREATE FOUR PLOTS
+
+fig = plt.figure(figsize=(12, 10))
+
+
+ax1 = fig.add_subplot(2, 2, 1, projection="3d")
+ax2 = fig.add_subplot(2, 2, 2, projection="3d")
+ax3 = fig.add_subplot(2, 2, 3, projection="3d")
+ax4 = fig.add_subplot(2, 2, 4, projection="3d")
+
+plot_cube(ax1,matrix,
+    "Original Cube")
+
+# 45 degree rotation
+plot_cube(ax2,
+    transformed_45,
+    "Cube Rotated 45°")
+
+# 90 degree rotation
+plot_cube(ax3,
+    transformed_90,
+    "Cube Rotated 90°")
+
+# 180 degree rotation
+plot_cube(ax4,
+    transformed_180,
+    "Cube Rotated 180°")
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+
