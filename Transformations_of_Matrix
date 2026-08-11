@@ -1,0 +1,624 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+
+# SHAPE LIBRARY
+
+SHAPES = {
+
+    # 1. CUBE
+    "1": {
+        "name": "Cube",
+
+        "vertices": np.array([
+            [-1, -1, -1],
+            [1, -1, -1],
+            [1, 1, -1],
+            [-1, 1, -1],
+            [-1, -1, 1],
+            [1, -1, 1],
+            [1, 1, 1],
+            [-1, 1, 1],
+        ], dtype=float),
+
+        "edges": [
+            (0, 1), (1, 2), (2, 3), (3, 0),
+            (4, 5), (5, 6), (6, 7), (7, 4),
+            (0, 4), (1, 5), (2, 6), (3, 7),
+        ],
+
+        "faces": [
+            [0, 1, 2, 3],
+            [4, 5, 6, 7],
+            [0, 1, 5, 4],
+            [2, 3, 7, 6],
+            [1, 2, 6, 5],
+            [0, 3, 7, 4],
+        ],
+
+        "highlight": 2,
+    },
+
+
+    # 2. PYRAMID
+    "2": {
+        "name": "Pyramid",
+
+        "vertices": np.array([
+            [-1, -1, 0],
+            [1, -1, 0],
+            [1, 1, 0],
+            [-1, 1, 0],
+            [0, 0, 2],
+        ], dtype=float),
+
+        "edges": [
+            (0, 1), (1, 2), (2, 3), (3, 0),
+            (0, 4), (1, 4), (2, 4), (3, 4),
+        ],
+
+        "faces": [
+            [0, 1, 2, 3],
+            [0, 1, 4],
+            [1, 2, 4],
+            [2, 3, 4],
+            [3, 0, 4],
+        ],
+
+        "highlight": 1,
+    },
+
+
+    # 3. HOUSE
+    "3": {
+        "name": "House",
+
+        "vertices": np.array([
+            [-1, -1, 0],
+            [1, -1, 0],
+            [1, 1, 0],
+            [-1, 1, 0],
+
+            [-1, -1, 1.5],
+            [1, -1, 1.5],
+            [1, 1, 1.5],
+            [-1, 1, 1.5],
+
+            [0, -1, 2.2],
+            [0, 1, 2.2],
+        ], dtype=float),
+
+        "edges": [
+            (0, 1), (1, 2), (2, 3), (3, 0),
+            (4, 5), (5, 6), (6, 7), (7, 4),
+            (0, 4), (1, 5), (2, 6), (3, 7),
+            (4, 8), (5, 8),
+            (8, 9),
+            (7, 9), (6, 9),
+        ],
+
+        "faces": [
+            [0, 1, 2, 3],
+            [0, 1, 5, 4],
+            [2, 3, 7, 6],
+            [1, 2, 6, 5],
+            [0, 3, 7, 4],
+            [4, 5, 8],
+            [6, 7, 9],
+            [4, 7, 9, 8],
+            [5, 6, 9, 8],
+        ],
+
+        "highlight": 5,
+    },
+
+
+    # 4. ROBOT
+    "4": {
+        "name": "Robot",
+
+        "vertices": np.array([
+            # Head
+            [-0.6, -0.5, 1.8],
+            [0.6, -0.5, 1.8],
+            [0.6, 0.5, 1.8],
+            [-0.6, 0.5, 1.8],
+
+            [-0.6, -0.5, 2.6],
+            [0.6, -0.5, 2.6],
+            [0.6, 0.5, 2.6],
+            [-0.6, 0.5, 2.6],
+
+            # Body
+            [-0.8, -0.4, 0.5],
+            [0.8, -0.4, 0.5],
+            [0.8, 0.4, 0.5],
+            [-0.8, 0.4, 0.5],
+
+            [-0.8, -0.4, 1.8],
+            [0.8, -0.4, 1.8],
+            [0.8, 0.4, 1.8],
+            [-0.8, 0.4, 1.8],
+
+            # Left arm
+            [-1.2, -0.3, 0.8],
+            [-0.8, -0.3, 0.8],
+            [-0.8, 0.3, 0.8],
+            [-1.2, 0.3, 0.8],
+
+            [-1.2, -0.3, 1.6],
+            [-0.8, -0.3, 1.6],
+            [-0.8, 0.3, 1.6],
+            [-1.2, 0.3, 1.6],
+
+            # Right arm
+            [0.8, -0.3, 0.8],
+            [1.2, -0.3, 0.8],
+            [1.2, 0.3, 0.8],
+            [0.8, 0.3, 0.8],
+
+            [0.8, -0.3, 1.6],
+            [1.2, -0.3, 1.6],
+            [1.2, 0.3, 1.6],
+            [0.8, 0.3, 1.6],
+
+            # Left leg
+            [-0.6, -0.3, -0.5],
+            [-0.1, -0.3, -0.5],
+            [-0.1, 0.3, -0.5],
+            [-0.6, 0.3, -0.5],
+
+            [-0.6, -0.3, 0.5],
+            [-0.1, -0.3, 0.5],
+            [-0.1, 0.3, 0.5],
+            [-0.6, 0.3, 0.5],
+
+            # Right leg
+            [0.1, -0.3, -0.5],
+            [0.6, -0.3, -0.5],
+            [0.6, 0.3, -0.5],
+            [0.1, 0.3, -0.5],
+
+            [0.1, -0.3, 0.5],
+            [0.6, -0.3, 0.5],
+            [0.6, 0.3, 0.5],
+            [0.1, 0.3, 0.5],
+        ], dtype=float),
+
+        "edges": [
+            # Head
+            (0, 1), (1, 2), (2, 3), (3, 0),
+            (4, 5), (5, 6), (6, 7), (7, 4),
+            (0, 4), (1, 5), (2, 6), (3, 7),
+
+            # Body
+            (8, 9), (9, 10), (10, 11), (11, 8),
+            (12, 13), (13, 14), (14, 15), (15, 12),
+            (8, 12), (9, 13), (10, 14), (11, 15),
+
+            # Left arm
+            (16, 17), (17, 18), (18, 19), (19, 16),
+            (20, 21), (21, 22), (22, 23), (23, 20),
+            (16, 20), (17, 21), (18, 22), (19, 23),
+
+            # Right arm
+            (24, 25), (25, 26), (26, 27), (27, 24),
+            (28, 29), (29, 30), (30, 31), (31, 28),
+            (24, 28), (25, 29), (26, 30), (27, 31),
+
+            # Left leg
+            (32, 33), (33, 34), (34, 35), (35, 32),
+            (36, 37), (37, 38), (38, 39), (39, 36),
+            (32, 36), (33, 37), (34, 38), (35, 39),
+
+            # Right leg
+            (40, 41), (41, 42), (42, 43), (43, 40),
+            (44, 45), (45, 46), (46, 47), (47, 44),
+            (40, 44), (41, 45), (42, 46), (43, 47),
+        ],
+
+        "faces": [
+            [0, 1, 2, 3],
+            [4, 5, 6, 7],
+            [0, 1, 5, 4],
+            [1, 2, 6, 5],
+            [2, 3, 7, 6],
+            [3, 0, 4, 7],
+
+            [8, 9, 13, 12],
+            [9, 10, 14, 13],
+            [10, 11, 15, 14],
+            [11, 8, 12, 15],
+
+            [16, 17, 21, 20],
+            [24, 25, 29, 28],
+
+            [32, 33, 37, 36],
+            [40, 41, 45, 44],
+        ],
+
+        "highlight": 2,
+    },
+
+
+    # 5. AIRPLANE
+    "5": {
+        "name": "Airplane",
+
+        "vertices": np.array([
+            # Nose and main body
+            [2.5, 0, 0],
+            [1.2, -0.4, -0.4],
+            [1.2, 0.4, -0.4],
+            [1.2, -0.4, 0.4],
+            [1.2, 0.4, 0.4],
+
+            [-1.5, -0.35, -0.35],
+            [-1.5, 0.35, -0.35],
+            [-1.5, -0.35, 0.35],
+            [-1.5, 0.35, 0.35],
+
+            # Left wing
+            [0.5, -2.0, 0],
+            [-0.8, -2.0, 0],
+            [-1.2, -0.4, 0],
+
+            # Right wing
+            [0.5, 2.0, 0],
+            [-0.8, 2.0, 0],
+            [-1.2, 0.4, 0],
+
+            # Tail
+            [-1.2, -0.35, 1.2],
+            [-1.8, -0.35, 1.2],
+            [-1.5, 0, 0.35],
+
+            [-1.2, 0.35, 1.2],
+            [-1.8, 0.35, 1.2],
+            [-1.5, 0, 0.35],
+        ], dtype=float),
+
+        "edges": [
+            # Main body
+            (0, 1), (0, 2), (0, 3), (0, 4),
+            (1, 5), (2, 6), (3, 7), (4, 8),
+            (5, 6), (6, 8), (8, 7), (7, 5),
+
+            # Left wing
+            (9, 10), (10, 11), (11, 9),
+
+            # Right wing
+            (12, 13), (13, 14), (14, 12),
+
+            # Tail
+            (15, 16), (16, 17), (17, 15),
+            (18, 19), (19, 20), (20, 18),
+        ],
+
+        "faces": [
+            [0, 1, 5, 6, 2],
+            [0, 3, 7, 8, 4],
+            [0, 1, 5, 7, 3],
+            [0, 2, 6, 8, 4],
+            [5, 6, 8, 7],
+
+            [9, 10, 11],
+            [12, 13, 14],
+
+            [15, 16, 17],
+            [18, 19, 20],
+        ],
+
+        "highlight": 5,
+    },
+}
+
+
+def choose_shape():
+
+    print("\nAvailable 3D objects:")
+
+    for key, shape in SHAPES.items():
+        print(f"  {key}. {shape['name']}")
+
+    while True:
+
+        choice = input("Choose a shape number: ").strip()
+
+        if choice in SHAPES:
+            return SHAPES[choice]
+
+        print("Error: please enter a valid shape number.")
+
+
+# ROTATION TRANSFORMATIONS
+
+def create_rotation_matrix(angle):
+
+    theta = np.radians(angle)
+
+    return np.array([
+        [np.cos(theta), -np.sin(theta), 0],
+        [np.sin(theta), np.cos(theta), 0],
+        [0, 0, 1],
+    ])
+
+
+rotation_45 = create_rotation_matrix(45)
+rotation_90 = create_rotation_matrix(90)
+rotation_180 = create_rotation_matrix(180)
+
+
+# REFLECTION TRANSFORMATIONS
+
+T_x = np.array([
+    [1, 0, 0],
+    [0, -1, 0],
+    [0, 0, -1]
+])
+
+T_y = np.array([
+    [-1, 0, 0],
+    [0, 1, 0],
+    [0, 0, -1]
+])
+
+T_y_equals_x = np.array([
+    [0, 1, 0],
+    [1, 0, 0],
+    [0, 0, 1]
+])
+
+
+# SHEAR TRANSFORMATIONS
+
+def shear_x(s):
+
+    return np.array([
+        [1, s, 0],
+        [0, 1, 0],
+        [0, 0, 1]
+    ])
+
+
+def shear_y(s):
+
+    return np.array([
+        [1, 0, 0],
+        [0, 1, s],
+        [0, 0, 1]
+    ])
+
+
+def shear_z(s):
+
+    return np.array([
+        [1, 0, 0],
+        [0, 1, 0],
+        [s, 0, 1]
+    ])
+
+
+FACTOR = 1.0
+
+
+# GENERAL OBJECT PLOTTING FUNCTION
+
+def plot_object(ax, vertices, shape_def, title):
+
+    edges = shape_def["edges"]
+    faces_idx = shape_def["faces"]
+    highlight_idx = shape_def["highlight"]
+
+    # Draw wireframe edges
+    for start, end in edges:
+
+        ax.plot3D(
+            [vertices[start, 0], vertices[end, 0]],
+            [vertices[start, 1], vertices[end, 1]],
+            [vertices[start, 2], vertices[end, 2]],
+            color="black"
+        )
+
+    # Build face coordinate lists
+    faces = [
+        [vertices[i] for i in face]
+        for face in faces_idx
+    ]
+
+    surface = Poly3DCollection(
+        faces,
+        facecolors="lightgray",
+        edgecolors="black",
+        alpha=0.35
+    )
+
+    ax.add_collection3d(surface)
+
+    # Highlight one face
+    highlighted = Poly3DCollection(
+        [[vertices[i] for i in faces_idx[highlight_idx]]],
+        facecolors="blue",
+        edgecolors="black",
+        alpha=0.7
+    )
+
+    ax.add_collection3d(highlighted)
+
+    # Axis labels
+    ax.set_xlabel("X-axis", labelpad=10)
+    ax.set_ylabel("Y-axis", labelpad=10)
+    ax.set_zlabel("Z-axis", labelpad=10)
+
+    ax.set_title(title, pad=25)
+
+    # Prevent labels and coordinates from becoming crowded
+    ax.tick_params(axis="x", pad=3)
+    ax.tick_params(axis="y", pad=3)
+    ax.tick_params(axis="z", pad=3)
+
+    ax.set_xlim(-3, 3)
+    ax.set_ylim(-3, 3)
+    ax.set_zlim(-3, 3)
+
+    ax.set_box_aspect([1, 1, 1])
+
+    ax.view_init(elev=20, azim=35)
+
+
+def show_grid(objects, titles, shape_def, suptitle):
+
+    fig = plt.figure(figsize=(14, 12))
+
+    for i in range(4):
+
+        ax = fig.add_subplot(
+            2,
+            2,
+            i + 1,
+            projection="3d"
+        )
+
+        plot_object(
+            ax,
+            objects[i],
+            shape_def,
+            titles[i]
+        )
+
+    plt.suptitle(
+        suptitle,
+        fontsize=16
+    )
+
+    plt.tight_layout(pad=3.0)
+
+    plt.show()
+
+
+# MAIN PROGRAM
+
+while True:
+
+    choice = input(
+        "\nDo you want to transform a 3D object? (yes/no): "
+    ).lower().strip()
+
+    if choice == "no":
+
+        print("Program ended.")
+        break
+
+    elif choice != "yes":
+
+        print("Error: Please enter yes or no.")
+        continue
+
+    # Select shape
+    shape_def = choose_shape()
+
+    matrix = shape_def["vertices"]
+
+    print("\nWhich transformation family do you want to see?")
+    print("  1. Rotation")
+    print("  2. Reflection")
+    print("  3. Shear")
+
+    family = input(
+        "Choose 1, 2, or 3: "
+    ).strip()
+
+
+    # ROTATION
+
+    if family == "1":
+
+        transformed_45 = matrix @ rotation_45.T
+        transformed_90 = matrix @ rotation_90.T
+        transformed_180 = matrix @ rotation_180.T
+
+        show_grid(
+            [
+                matrix,
+                transformed_45,
+                transformed_90,
+                transformed_180
+            ],
+
+            [
+                "Original " + shape_def["name"],
+                "Rotated 45°",
+                "Rotated 90°",
+                "Rotated 180°"
+            ],
+
+            shape_def,
+
+            f"3D {shape_def['name']} - Rotation Transformations"
+        )
+
+
+    # REFLECTION
+
+    elif family == "2":
+
+        reflected_x = matrix @ T_x.T
+        reflected_y = matrix @ T_y.T
+        reflected_y_eq_x = matrix @ T_y_equals_x.T
+
+        show_grid(
+            [
+                matrix,
+                reflected_x,
+                reflected_y,
+                reflected_y_eq_x
+            ],
+
+            [
+                "Original " + shape_def["name"],
+                "Reflection in X-axis",
+                "Reflection in Y-axis",
+                "Reflection in y = x"
+            ],
+
+            shape_def,
+
+            f"3D {shape_def['name']} - Reflection Transformations"
+        )
+
+
+    # SHEAR
+
+    elif family == "3":
+
+        sheared_x = matrix @ shear_x(FACTOR).T
+        sheared_y = matrix @ shear_y(FACTOR).T
+        sheared_z = matrix @ shear_z(FACTOR).T
+
+        show_grid(
+            [
+                matrix,
+                sheared_x,
+                sheared_y,
+                sheared_z
+            ],
+
+            [
+                "Original " + shape_def["name"],
+                "Sheared Along X",
+                "Sheared Along Y",
+                "Sheared Along Z"
+            ],
+
+            shape_def,
+
+            f"3D {shape_def['name']} - Shear Transformations"
+        )
+
+
+    else:
+
+        print(
+            "Error: invalid choice, please pick 1, 2, or 3."
+        )
